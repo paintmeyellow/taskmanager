@@ -1,0 +1,51 @@
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# This will set the replicaset count more information can be found here: https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/
+replicaCount: 1
+
+# This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
+image:
+  # Microservice image repository (templated from service name).
+  repository: taskmanager
+  # Image pull policy. IfNotPresent avoids re-downloading if image exists on node.
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: "latest"
+
+# ==============================================================================
+# App Configuration
+# ==============================================================================
+grpcServer:
+  # Port for internal gRPC communication between microservices.
+  port: "8002"
+
+gatewayServer:
+  # Port for API Gateway (external HTTP/REST interface for clients).
+  port: "8003"
+
+debugServer:
+  # Port for profiling (pprof), Prometheus metrics, and health checks.
+  port: "8001"
+# ==============================================================================
+# PostgreSQL Connection Configuration
+# ==============================================================================
+postgres:
+  image:
+    # Docker repository for the database image.
+    repository: postgres
+    # Image tag (using lightweight, production-ready alpine build).
+    tag: "18.4-alpine"
+  
+  # Database host. If empty, typically defaults to the local K8s service name.
+  host: ""
+  # Standard PostgreSQL network port.
+  port: "5432"
+  
+  # Authentication credentials (recommended to inject via Secrets in production).
+  user: "postgres"
+  pass: "secret"
+  dbname: "postgres"
+  
+  # SSL encryption mode for connection (disable | require | verify-ca | verify-full).
+  sslMode: "disable"

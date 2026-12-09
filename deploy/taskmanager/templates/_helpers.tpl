@@ -1,0 +1,81 @@
+{{/*
+Expand the name of the chart.
+*/}}
+{{- define "svc.name" -}}
+{{- .Chart.Name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Create a default fully qualified app name.
+We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
+If release name contains chart name it will be used as a full name.
+*/}}
+{{- define "svc.fullname" -}}
+{{- $name := .Chart.Name }}
+{{- if contains $name .Release.Name }}
+{{- .Release.Name | trunc 63 | trimSuffix "-" }}
+{{- else }}
+{{- printf "%s-%s" .Release.Name $name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+{{- end }}
+
+{{/*
+Create chart name and version as used by the chart label.
+*/}}
+{{- define "svc.chart" -}}
+{{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+svc.config defines the name for the primary application ConfigMap.
+It appends a "-config" suffix to the base release fullname.
+*/}}
+{{- define "svc.config" -}}
+{{ printf "%s-config" (include "svc.fullname" .) }}
+{{- end }}
+
+{{/*
+svc.secret defines the name for the primary application Secret.
+It appends a "-secret" suffix to the base release fullname.
+*/}}
+{{- define "svc.secret" -}}
+{{ printf "%s-secret" (include "svc.fullname" .) }}
+{{- end }}
+
+{{/*
+Selector labels
+*/}}
+{{- define "svc.selectorLabels" -}}
+{{- $context := .context | default . -}}
+{{- $component := .component | default "" -}}
+app.kubernetes.io/name: {{ include "svc.name" $context }}{{ if $component }}-{{ $component }}{{ end }}
+app.kubernetes.io/instance: {{ $context.Release.Name }}
+{{- end }}
+
+{{/*
+Common labels
+*/}}
+{{- define "svc.labels" -}}
+{{- $context := .context | default . -}}
+helm.sh/chart: {{ include "svc.chart" $context }}
+{{ include "svc.selectorLabels" . }}
+{{- if $context.Chart.AppVersion }}
+app.kubernetes.io/version: {{ $context.Chart.AppVersion | quote }}
+{{- end }}
+app.kubernetes.io/managed-by: {{ $context.Release.Service }}
+{{- end }}
+{{/*
+postgres.fullname defines the fully qualified name for the Postgres primary resources.
+It appends a "-postgres" suffix to the base release fullname.
+*/}}
+{{- define "postgres.fullname" -}}
+{{ printf "%s-postgres" (include "svc.fullname" .) }}
+{{- end }}
+
+{{/*
+postgres.headless defines the name for the Postgres Headless Service.
+This is used specifically for StatefulSet pod discovery and stable network identities.
+*/}}
+{{- define "postgres.headless" -}}
+{{ printf "%s-postgres-headless" (include "svc.fullname" .) }}
+{{- end }}

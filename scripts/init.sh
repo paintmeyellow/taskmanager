@@ -1,0 +1,29 @@
+#!/bin/sh
+set -e
+
+for cmd in git go make mockery; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "Error: $cmd is not installed."
+        exit 1
+    fi
+done
+
+echo "Initializing git..."
+git init --initial-branch master
+git remote add origin github.com/paintmeyellow/taskmanager
+
+echo "Running initial make commands..."
+make deps
+make gen
+
+echo "Setting up Go module..."
+go mod tidy
+
+echo "Generating mocks..."
+mockery
+
+echo "Finalizing dependencies..."
+go mod tidy
+go mod vendor
+
+echo "Done."

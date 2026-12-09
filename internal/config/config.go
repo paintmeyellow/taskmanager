@@ -1,0 +1,67 @@
+// Package config provides configuration management for Go programs.
+// It enables loading, parsing, and accessing configuration values from multiple sources.
+// This package promotes modular and flexible configuration handling.
+package config
+
+import (
+	"fmt"
+
+	"github.com/caarlos0/env/v11"
+)
+
+// Config represents the configuration settings for the program.
+type Config struct {
+	GRPCServer    GRPCServer    `envPrefix:"GRPC_SERVER_"`
+	GatewayServer GatewayServer `envPrefix:"GATEWAY_SERVER_"`
+	DebugServer   DebugServer   `envPrefix:"DEBUG_SERVER_"`
+	Postgres      Postgres      `envPrefix:"POSTGRES_"`
+}
+
+// DebugServer holds the configuration for the debug server.
+type DebugServer struct {
+	// Port specifies the port on which the server should listen.
+	Port string `env:"PORT,notEmpty"`
+}
+
+// GRPCServer holds the configuration for the GRPC server.
+type GRPCServer struct {
+	// Port specifies the port on which the server should listen.
+	Port string `env:"PORT,notEmpty"`
+}
+
+// GatewayServer holds the configuration for the gateway server.
+type GatewayServer struct {
+	// Port specifies the port on which the server should listen.
+	Port string `env:"PORT,notEmpty"`
+}
+// Postgres holds the configuration for postgres database.
+type Postgres struct {
+	Host     string `env:"HOST,notEmpty"`
+	Port     int    `env:"PORT,required"`
+	User     string `env:"USER,notEmpty"`
+	Password string `env:"PASS,notEmpty,unset"`
+	DBName   string `env:"DBNAME,notEmpty"`
+	SSLMode  string `env:"SSL_MODE,notEmpty"`
+}
+
+func (pg *Postgres) DSN() string {
+	return fmt.Sprintf(
+		"postgres://%s:%s@%s:%d/%s?sslmode=%s",
+		pg.User,
+		pg.Password,
+		pg.Host,
+		pg.Port,
+		pg.DBName,
+		pg.SSLMode,
+	)
+}
+
+// Load loads the configuration from the specified file path, name, and type.
+func Load() (*Config, error) {
+	var conf Config
+	if err := env.Parse(&conf); err != nil {
+		return nil, fmt.Errorf("parse config: %w", err)
+	}
+
+	return &conf, nil
+}
